@@ -1,11 +1,11 @@
 #include "uincampus/uincampus.hpp"
 #include <cstdlib>
+#include <exception>
 #include <format>
 #include <print>
 #include <span>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace {
 
@@ -37,6 +37,39 @@ void afficherAide() {
   return Suite::Continuer;
 }
 
+void afficherReleve(const uin::Etudiant &etudiant) {
+  std::println("\n{:=<72}", "");
+  std::println("Relevé de notes — {} ({})", etudiant.nomComplet(),
+               etudiant.matricule());
+  std::println("{:=<72}", "");
+  std::println("{:<8} {:<30} {:>5} {:>8} {:>6} {}", "Code", "Intitulé",
+               "Coef", "Crédits", "Note", "Statut");
+  std::println("{:-<72}", "");
+
+  for (const auto &[ue, note] : etudiant.resultats()) {
+    std::println("{:<8} {:<30} {:>5} {:>8} {:>6.2f} {}", ue.code(),
+                 ue.intitule(), ue.coefficient(), ue.credits(), note.valeur(),
+                 note.estValidante() ? "Validée" : "Non validée");
+  }
+
+  std::println("{:-<72}", "");
+  if (etudiant.aDesResultats()) {
+    std::println("Moyenne : {:.2f}   Crédits : {} / {}   Mention : {}",
+                 uin::arrondir(etudiant.moyenne()), etudiant.creditsObtenus(),
+                 etudiant.creditsInscrits(), uin::libelle(etudiant.mention()));
+  }
+}
+
+[[nodiscard]] uin::UE saisirUE(int numero) {
+  std::println("\nUE {}", numero);
+  return uin::UE{
+      uin::lireTexteNonVide(" Code : "),
+      uin::lireTexteNonVide(" Intitulé : "),
+      uin::lireEntier(" Crédits (1 à 30) : ", 1, 30),
+      static_cast<double>(uin::lireEntier(" Coefficient (1 à 10) : ", 1, 10)),
+  };
+}
+
 } // namespace
 
 int main(int argc, char *argv[]) {
@@ -49,32 +82,26 @@ int main(int argc, char *argv[]) {
     break;
   }
 
-  std::println("UIN-Campus {} - Calcul de la moyenne d'un etudiant\n",
-               uin::version());
+  try {
+    std::println("UIN-Campus {} — Relevé d'un étudiant\n", uin::version());
 
-  const std::string nom = uin::lireTexte("Nom de l'etudiant : ");
-  const int nbNotes = uin::lireEntier("Nombre de notes : ", 1, 100);
+    const std::string matricule = uin::lireTexteNonVide("Matricule : ");
+    const std::string nom = uin::lireTexteNonVide("Nom : ");
+    const std::string prenom = uin::lireTexteNonVide("Prénom : ");
+    uin::Etudiant etudiant{matricule, nom, prenom};
 
-  std::vector<double> notes;
-  notes.reserve(static_cast<std::size_t>(nbNotes));
-  for (int i{1}; i <= nbNotes; ++i) {
-    notes.push_back(uin::lireNote(std::format("Note {} : ", i)));
+    const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
+    for (int i{1}; i <= nbUE; ++i) {
+      const uin::UE ue = saisirUE(i);
+      etudiant.enregistrerResultat(
+          ue, uin::Note{uin::lireNote(" Note : ")});
+    }
+
+    afficherReleve(etudiant);
+  } catch (const std::exception &e) {
+    std::println(stderr, "Erreur : {}", e.what());
+    return EXIT_FAILURE;
   }
 
-  double somme{0.0};
-  for (double note : notes) {
-    somme += note;
-  }
-  const double moyenne = somme / static_cast<double>(notes.size());
-  const uin::Mention mention = uin::mentionPour(moyenne);
-
-  std::println("\n{:-<40}", "");
-  std::println("{:<20}{:>20}", "Etudiant", nom);
-  std::println("{:<20}{:>20}", "Nombre de notes", notes.size());
-  std::println("{:<20}{:>20.2f}", "Moyenne", moyenne);
-  std::println("{:<20}{:>20}", "Mention", uin::libelle(mention));
-  std::println("{:<20}{:>20}", "Decision",
-               moyenne >= uin::seuilValidation ? "Valide" : "Non valide");
-  std::println("{:-<40}", "");
   return EXIT_SUCCESS;
 }

@@ -28,6 +28,16 @@ bool estReelStrict(std::string texte, double &valeur) {
 }
 } // namespace
 std::string lireTexte(std::string_view invite) { return lireLigne(invite); }
+std::string lireTexteNonVide(std::string_view invite) {
+  while (std::cin) {
+    const std::string ligne = lireLigne(invite);
+    if (ligne.find_first_not_of(" \t") != std::string::npos) {
+      return ligne;
+    }
+    std::cout << " Ce champ est obligatoire.\n";
+  }
+  return {};
+}
 int lireEntier(std::string_view invite, int min, int max) {
   while (std::cin) {
     const std::string ligne = lireLigne(invite);
