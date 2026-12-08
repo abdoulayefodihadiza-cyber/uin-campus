@@ -1,14 +1,5 @@
-#include "uincampus/matricule.hpp"
+[[nodiscard]] const Matricule &matricule() const { return identite_.matricule; }
 
-struct Identite {
-  Matricule matricule; // type fort: un matricule est forcément bien formé
-  std::string nom;
-  std::string prenom;
-};
-
-class Etudiant {
-public:
-  [[nodiscard]] const std::string &matricule() const {
-    return identite_.matricule.texte();
-  }
-};
+/// Résultat dont la note est la plus haute (le premier en cas d'égalité).
+/// @pre aDesResultats()
+[[nodiscard]] const ResultatUE &meilleurResultat() const;

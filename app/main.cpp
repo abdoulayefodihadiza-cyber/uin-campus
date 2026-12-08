@@ -1,34 +1,23 @@
-[[nodiscard]] uin::Matricule
-saisirMatricule(uin::Matricule::Generateur &generateur) {
-  while (true) {
-    const std::string saisie =
-        uin::lireTexte("  Matricule (Entrée = attribution automatique) : ");
-    if (saisie.empty()) {
-      uin::Matricule attribue = generateur.suivant();
-      std::println("  -> matricule attribué : {}", attribue.texte());
-      return attribue;
-    }
-    if (uin::Matricule::estValide(saisie)) {
-      return uin::Matricule{saisie};
-    }
-    std::println("  Format attendu : {}-AAAA-NNN (ex. {}-2026-001)",
-                 uin::Matricule::prefixe, uin::Matricule::prefixe);
+void afficherReleve(const uin::Etudiant &etudiant) {
+  std::println("\n{:=<72}", "");
+  std::println("Relevé de notes — {} ({})", etudiant.nomComplet(),
+               etudiant.matricule());
+  std::println("{:=<72}", "");
+  std::println("{:<8} {:<30} {:>5} {:>8} {:>6} {}", "Code", "Intitulé", "Coef",
+               "Crédits", "Note", "Statut");
+  std::println("{:-<72}", "");
+  for (const auto &[ue, note] : etudiant.resultats()) {
+    std::println("{:<8} {:<30} {:>5} {:>8} {:>6.2f} {}", ue.code(),
+                 ue.intitule(), ue.coefficient(), ue.credits(), note,
+                 note.estValidante() ? "Validée" : "Non validée");
+  }
+  std::println("{:-<72}", "");
+  if (etudiant.aDesResultats()) {
+    const auto &meilleur = etudiant.meilleurResultat();
+    std::println("Moyenne : {:.2f} | Crédits : {} / {} | Mention : {}",
+                 uin::arrondir(etudiant.moyenne()), etudiant.creditsObtenus(),
+                 etudiant.creditsInscrits(), etudiant.mention());
+    std::println("Meilleur résultat : {} ({:.2f})", meilleur.ue.code(),
+                 meilleur.note);
   }
 }
-
-void afficherClassement(const uin::Promotion &promotion) {
-  std::println("\n{:=<64}", "");
-  std::println("Classement — {} ({} étudiant(s))", promotion.nom(),
-               promotion.effectif());
-  std::println("{:=<64}", "");
-  for (const auto &[rang, etudiant] : promotion.classement()) {
-    std::println("{:>3}. {:<32} {:>6.2f} {}", rang, etudiant->nomComplet(),
-                 uin::arrondir(etudiant->moyenne()),
-                 uin::libelle(etudiant->mention()));
-  }
-}
-
-// À intégrer dans main() avant la saisie des étudiants :
-// const int annee = uin::lireEntier("Année d'inscription (2000 à 2100) : ",
-// 2000, 2100); uin::Matricule::Generateur generateur{annee}; puis dans la
-// boucle : .matricule = saisirMatricule(generateur),
