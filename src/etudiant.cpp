@@ -1,9 +1,7 @@
-void Etudiant::enregistrerResultat(UE ue, Note note) {
-  for (ResultatUE &resultat : resultats_) {
-    if (resultat.ue.code() == ue.code()) {
-      resultat.note = note;
-      return;
-    }
+Etudiant::Etudiant(Identite identite) : identite_{std::move(identite)} {
+  if (identite_.nom.empty() || identite_.prenom.empty()) {
+    throw std::invalid_argument(
+        std::format("Étudiant {} : le nom et le prénom sont obligatoires",
+                    identite_.matricule.texte()));
   }
-  resultats_.push_back(ResultatUE{.ue = std::move(ue), .note = note});
 }
