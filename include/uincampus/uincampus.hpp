@@ -1,10 +1,13 @@
 #pragma once
 // En-tête « parapluie » : toute l'interface publique de UIN-Campus.
 // Réservé aux programmes clients, jamais à l'intérieur de la bibliothèque.
+#include "uincampus/administratif.hpp"
 #include "uincampus/calculs.hpp"
+#include "uincampus/enseignant.hpp"
 #include "uincampus/etudiant.hpp"
 #include "uincampus/matricule.hpp"
 #include "uincampus/note.hpp"
+#include "uincampus/personne.hpp"
 #include "uincampus/regles.hpp"
 #include "uincampus/saisie.hpp"
 #include "uincampus/ue.hpp"
