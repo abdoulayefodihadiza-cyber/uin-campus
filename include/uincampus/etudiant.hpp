@@ -1,5 +1,5 @@
-[[nodiscard]] const Matricule &matricule() const { return identite_.matricule; }
-
-/// Résultat dont la note est la plus haute (le premier en cas d'égalité).
-/// @pre aDesResultats()
-[[nodiscard]] const ResultatUE &meilleurResultat() const;
+class Etudiant : public Personne {
+public:
+  [[nodiscard]] std::string_view statut() const override { return "Étudiant"; }
+  // ... le reste inchangé
+};
